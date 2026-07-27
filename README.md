@@ -1,26 +1,28 @@
-# iPod Emulator Starter Kit
+# Wheelhouse
 
-This repository is a from-scratch emulator project focused on:
-- Target hardware: iPod Video 5G/5.5G
-- Target firmware policy: Apple retail OF on PP5022
-- End goal: boot to menu, then launch and run real clickwheel games
+> A private, in-progress emulator for the iPod Video 5G/5.5G Click Wheel.
+
+Wheelhouse emulates the PortalPlayer PP5022 platform with the eventual goal of
+booting Apple's original iPod menu and supporting preserved Click Wheel games.
+It is intentionally a low-level emulator rather than a recreated iPod UI.
+
+## Project status
+
+This repository is private for now and is not ready for public distribution.
+The real Apple OSOS payload executes through early initialization, but the
+authentic menu does **not** yet boot. Current work is focused on the boot-ROM
+handoff contract, scheduler bootstrap, memory remapping, storage, interrupts,
+and LCD command behavior.
+
+## Assets and legal boundary
+
+Apple firmware, ROM dumps, updater packages, disks, and preserved game files
+are not included and must remain local. They are ignored by Git. Use only
+assets you are authorized to possess; this project does not provide a way to
+obtain them.
 
 Policy source: `docs/TARGET_FIRMWARE_POLICY.md`  
 Execution plan: `docs/CLICKWHEEL_GAME_ROADMAP.md`
-
-## Current State (Short)
-
-Working today:
-- Emulator core, MMIO registry, IRQ/timer scheduler, LCD path, input path, and save/load state.
-- Exception and MMIO correctness fixes for major early blockers.
-- Trace tooling for first-fault analysis and MMIO logging.
-- Compatibility runner with truthful behavior (trap => fail) and checkpoint output.
-- Blessed Apple-OF asset set and reproducible boot harness config.
-
-Not solved yet:
-- Deterministic menu-reached assertion.
-- Full PP5022-only runtime alignment and remaining MMIO/LCD coverage.
-- End-to-end real title launch path.
 
 ## Build and Run
 
