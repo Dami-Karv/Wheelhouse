@@ -1,0 +1,30 @@
+# Local firmware, updater packages, extracted payloads, and disks.
+user-assets/
+assets/
+games/
+
+# Download caches and diagnostic traces are reproducible/local.
+downloads/
+*.log
+*.trace
+*.sav
+__pycache__/
+*.py[cod]
+/-
+
+# Locally bootstrapped build tools and generated CMake/Ninja output.
+.local-tools/
+emulator/build/
+emulator/test-assets/state*.bin
+
+# Local reference checkouts; source links are documented in README.md.
+references/
+third_party/unicorn/
+
+# Editor and OS files.
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store

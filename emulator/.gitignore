@@ -1,0 +1,5 @@
+build/
+phase-raw-test-fs/
+phase-test-fs/
+realtest-*-fs/
+test-assets/*.log

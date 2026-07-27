@@ -1,0 +1,3 @@
+#title_id	source_ipg	games_ro_dir	mode	entrypoint_rel
+demogame	..\test-assets\ipg-src\DemoGame.ipg	..\test-assets\emulated_fs\iPod_Control\Games_RO\demogame	zip_extract	assets\game.bin
+rawonly	c:\Users\damik\Desktop\ipod emulator\starter-kit\emulator\test-assets\ipg-src\RawOnly.ipg	c:\Users\damik\Desktop\ipod emulator\starter-kit\emulator\test-assets\emulated_fs\iPod_Control\Games_RO\rawonly	raw_package	

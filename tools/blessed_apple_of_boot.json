@@ -1,0 +1,12 @@
+{
+  "asset_set_id": "apple-of-5g-v1",
+  "exe": "emulator/build/ipodemu.exe",
+  "firmware": "downloads/firmware/candidate_assets/13.6.1.2/firmware.bin",
+  "rom": "downloads/firmware/candidate_assets/13.6.1.2/rom.bin",
+  "disk": "user-assets/official-updater/iPod20060628.img",
+  "trace_max_steps": 2000000,
+  "trace_stall_threshold": 32768,
+  "mmio_trace_limit": 200000,
+  "mmio_trace": "",
+  "report": "downloads/firmware/blessed_apple_of_5g/boot_report.json"
+}
