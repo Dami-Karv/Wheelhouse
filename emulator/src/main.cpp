@@ -37,6 +37,7 @@ void print_usage(const char* argv0) {
                "(default: 8)\n";
   std::cout << "  --ui-fastlane               force known early-boot poll loops to progress\n";
   std::cout << "  --machine-profile loader2-video  seed PP5022/iPod Video sysinfo for iPodLoader2\n";
+  std::cout << "  --machine-profile apple-of-5g    seed PP5022/iPod Video ROM handoff for Apple OF\n";
   std::cout << "  --boot-entry dram|vectors   reset PC at DRAM_START or low vectors (default: dram)\n";
   std::cout << "  --load-state-at-start <p>   restore save-state before running trace/frontend\n";
   std::cout << "  --menu-fastpath             start from cached/generated post-ATA state\n";
@@ -705,6 +706,8 @@ int main(int argc, char** argv) {
       const std::string profile = argv[++i];
       if (profile == "loader2-video") {
         config.ipodloader2_video_profile = true;
+      } else if (profile == "apple-of-5g") {
+        config.apple_of_5g_profile = true;
       } else {
         std::cerr << "unknown machine profile: " << profile << "\n";
         return 1;
@@ -1162,7 +1165,11 @@ int main(int argc, char** argv) {
       }
 
       const auto now_pc = machine.pc();
-      if (now_pc == last_pc) {
+      // A batched trace can return at the same PC after making real progress
+      // through a short loop (for example the OSOS startup memcpy loop). Only
+      // diagnose a stalled PC when each observation represents exactly one
+      // instruction; otherwise this is a periodic sampling alias, not a hang.
+      if (batch == 1 && now_pc == last_pc) {
         stall += batch;
         if (stall >= trace_stall_threshold) {
           std::cout << "trace: stuck loop at pc=0x" << std::hex << now_pc << std::dec

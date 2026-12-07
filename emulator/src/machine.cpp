@@ -93,6 +93,17 @@ constexpr u32 kLoader2SysinfoLength = 0xF8u;
 constexpr u32 kLoader2SdramZero2Offset = 0x84u;
 constexpr u32 kLoader2VideoHwRevision = 0x000B0000u;
 
+/*
+ * Apple OF's early board selector lazily creates a descriptor at 0x10882048
+ * and reads its hardware-revision word at +0x84.  For the PP5022 Video path,
+ * the selector splits this word into high/low halves and recognizes 0x000B as
+ * the Video family.  On real hardware this is supplied by the ROM handoff;
+ * direct OSOS loading must seed it before the OS starts.
+ */
+constexpr u32 kAppleOf5gBoardDescriptorAddress = 0x10882048u;
+constexpr u32 kAppleOfBoardRevisionOffset = 0x84u;
+constexpr u32 kAppleOf5gHwRevision = 0x000B0000u;
+
 bool seed_ipodloader2_video_sysinfo(ArmCpu* cpu, std::string* error_message) {
   if (cpu == nullptr) {
     if (error_message != nullptr) {
@@ -124,6 +135,19 @@ bool seed_ipodloader2_video_sysinfo(ArmCpu* cpu, std::string* error_message) {
     return false;
   }
   return true;
+}
+
+bool seed_apple_of_5g_handoff(ArmCpu* cpu, std::string* error_message) {
+  if (cpu == nullptr) {
+    if (error_message != nullptr) {
+      *error_message = "Apple OF profile CPU is null";
+    }
+    return false;
+  }
+  return cpu->write_memory(kAppleOf5gBoardDescriptorAddress +
+                               kAppleOfBoardRevisionOffset,
+                           &kAppleOf5gHwRevision, sizeof(kAppleOf5gHwRevision),
+                           error_message);
 }
 
 using u16 = std::uint16_t;
@@ -470,6 +494,10 @@ bool Machine::initialize(std::string* error_message) {
       !seed_ipodloader2_video_sysinfo(&cpu_, error_message)) {
     return false;
   }
+  if (config_.apple_of_5g_profile &&
+      !seed_apple_of_5g_handoff(&cpu_, error_message)) {
+    return false;
+  }
   if (!cpu_.sync_mmap_shadow(soc_high_, error_message)) {
     return false;
   }
@@ -507,6 +535,15 @@ CpuRunResult Machine::run_for_instructions(u32 instruction_budget) {
   u32 remaining = instruction_budget;
   while (remaining > 0) {
     const u32 slice = std::min(remaining, kSchedulerQuantum);
+    // The descriptor lives in the guest's scratch/initialization area, but
+    // its revision field is ROM-provided hardware state. Reassert it at each
+    // scheduler boundary so early OF BSS clears cannot erase the handoff
+    // before the lazy board selector consumes it.
+    if (config_.apple_of_5g_profile &&
+        !seed_apple_of_5g_handoff(&cpu_, &result.message)) {
+      result.ok = false;
+      return result;
+    }
     if (!cpu_.sync_mmap_shadow(soc_high_, &result.message)) {
       result.ok = false;
       if (result.message.empty()) {

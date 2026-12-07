@@ -16,6 +16,7 @@ struct BootConfig {
   bool ui_fastlane = false;
   bool boot_entry_dram = true;
   bool ipodloader2_video_profile = false;
+  bool apple_of_5g_profile = false;
   std::filesystem::path mmio_trace_path;
   u64 mmio_trace_limit = 500000;
 

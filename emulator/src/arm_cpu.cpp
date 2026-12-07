@@ -673,6 +673,25 @@ bool ArmCpu::invalid_mem_cb(uc_engine* uc, int type, uint64_t address, int size,
   }
 
   self->pending_trap_message_ += describe_physical_address(address);
+  if (self->api_ != nullptr) {
+    u32 pc = 0;
+    if (self->api_->uc_reg_read(uc, UC_ARM_REG_PC, &pc) == UC_ERR_OK) {
+      std::ostringstream pc_text;
+      pc_text << " at pc=0x" << std::hex << std::uppercase << pc;
+      self->pending_trap_message_ += pc_text.str();
+    }
+    if (!is_fetch) {
+      u32 r0 = 0;
+      u32 r1 = 0;
+      if (self->api_->uc_reg_read(uc, UC_ARM_REG_R0, &r0) == UC_ERR_OK &&
+          self->api_->uc_reg_read(uc, UC_ARM_REG_R1, &r1) == UC_ERR_OK) {
+        std::ostringstream registers;
+        registers << " (r0=0x" << std::hex << std::uppercase << r0
+                  << ", r1=0x" << r1 << ')';
+        self->pending_trap_message_ += registers.str();
+      }
+    }
+  }
 
   return false;
 }
